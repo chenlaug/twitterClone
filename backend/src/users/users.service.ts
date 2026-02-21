@@ -10,7 +10,12 @@ export class UsersService {
   ];
 
   create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+    const newUser = {
+      id: this.users.length + 1,
+      ...createUserDto,
+    };
+    this.users.push(newUser);
+    return newUser;
   }
 
   findAll() {
