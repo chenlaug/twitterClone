@@ -31,6 +31,8 @@ export class UsersService {
   }
 
   remove(id: number) {
+    const removeUsers = this.users.findIndex((user) => user.id === id);
+    this.users.splice(removeUsers, 1);
     return `This action removes a #${id} user`;
   }
 }
