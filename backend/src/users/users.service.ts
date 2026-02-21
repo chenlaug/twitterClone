@@ -27,6 +27,10 @@ export class UsersService {
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {
+    const userIndex = this.users.findIndex((user) => user.id === id);
+    if (userIndex !== -1) {
+      this.users[userIndex] = { ...this.users[userIndex], ...updateUserDto };
+    }
     return `This action updates a #${id} user`;
   }
 
