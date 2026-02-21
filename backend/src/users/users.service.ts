@@ -6,6 +6,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UsersService {
   private readonly users = [
     { id: 1, name: 'John Doe', email: 'john.doe@example.com' },
+    { id: 2, name: 'Jane Doe', email: 'jane.doe@example.com' },
   ];
 
   create(createUserDto: CreateUserDto) {
