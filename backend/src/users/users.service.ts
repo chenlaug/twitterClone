@@ -1,42 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { DbService } from 'src/db/db.service';
 
 @Injectable()
 export class UsersService {
-  private readonly users = [
-    { id: 1, name: 'John Doe', email: 'john.doe@example.com' },
-    { id: 2, name: 'Jane Doe', email: 'jane.doe@example.com' },
-  ];
+  constructor(private db: DbService) {}
 
   create(createUserDto: CreateUserDto) {
-    const newUser = {
-      id: this.users.length + 1,
-      ...createUserDto,
-    };
-    this.users.push(newUser);
-    return newUser;
+    return this.db.user.create({ data: createUserDto });
   }
 
   findAll() {
-    return this.users;
+    return this.db.user.findMany();
   }
 
-  findOne(id: number) {
-    return this.users.find((user) => user.id === id);
+  findOne(id: string) {
+    return this.db.user.findUnique({ where: { id } });
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    const userIndex = this.users.findIndex((user) => user.id === id);
-    if (userIndex !== -1) {
-      this.users[userIndex] = { ...this.users[userIndex], ...updateUserDto };
-    }
-    return `This action updates a #${id} user`;
+  update(id: string, updateUserDto: UpdateUserDto) {
+    return this.db.user.update({ where: { id }, data: updateUserDto });
   }
 
-  remove(id: number) {
-    const removeUsers = this.users.findIndex((user) => user.id === id);
-    this.users.splice(removeUsers, 1);
-    return `This action removes a #${id} user`;
+  remove(id: string) {
+    return this.db.user.delete({ where: { id } });
   }
 }
