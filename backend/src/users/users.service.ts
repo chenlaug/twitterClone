@@ -22,19 +22,19 @@ export class UsersService {
     }
   }
 
-  findAll() {
-    return this.db.user.findMany();
+  async findAll() {
+    return await this.db.user.findMany();
   }
 
-  findOne(id: string) {
-    return this.db.user.findUnique({ where: { id } });
+  async findOne(id: string) {
+    return await this.db.user.findUnique({ where: { id } });
   }
 
-  update(id: string, updateUserDto: UpdateUserDto) {
-    return this.db.user.update({ where: { id }, data: updateUserDto });
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    return await this.db.user.update({ where: { id }, data: updateUserDto });
   }
 
-  remove(id: string) {
-    return this.db.user.delete({ where: { id } });
+  async remove(id: string) {
+    return await this.db.user.delete({ where: { id } });
   }
 }
