@@ -55,4 +55,11 @@ export class UsersService {
       data: { hashedRefreshToken: hashedToken },
     });
   }
+
+  async removeRefreshToken(id: string) {
+    await this.db.user.update({
+      where: { id },
+      data: { hashedRefreshToken: null },
+    });
+  }
 }

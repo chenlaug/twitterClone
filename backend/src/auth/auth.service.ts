@@ -62,4 +62,9 @@ export class AuthService {
 
     return { accessToken: newAccessToken, refreshToken: newRefreshToken };
   }
+
+  async logout(id: string) {
+    await this.usersService.removeRefreshToken(id);
+    return { message: 'Logged out successfully' };
+  }
 }

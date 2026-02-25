@@ -35,4 +35,11 @@ export class AuthController {
     console.log(req.user.id);
     return this.authService.refreshtoken(req.user.id, req.user.refreshToken);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('logout')
+  logout(@Request() req: { user: { id: string } }) {
+    return this.authService.logout(req.user.id);
+  }
 }
