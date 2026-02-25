@@ -18,6 +18,7 @@ describe('UsersService', () => {
     firstName: 'John',
     lastName: 'Doe',
     avatarUrl: null,
+    hashedRefreshToken: 'hashed-refresh-token',
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -158,6 +159,34 @@ describe('UsersService', () => {
       const result = await service.findByEmail('notfound@example.com');
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('addRefreshToken', () => {
+    it('should hash the token and store it on the user', async () => {
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-token');
+      db.user.update.mockResolvedValue(mockUser);
+
+      await service.addRefreshToken('raw-token', 'user-id-1');
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('raw-token', 10);
+      expect(db.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-id-1' },
+        data: { hashedRefreshToken: 'hashed-token' },
+      });
+    });
+  });
+
+  describe('removeRefreshToken', () => {
+    it('should set hashedRefreshToken to null', async () => {
+      db.user.update.mockResolvedValue(mockUser);
+
+      await service.removeRefreshToken('user-id-1');
+
+      expect(db.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-id-1' },
+        data: { hashedRefreshToken: null },
+      });
     });
   });
 });

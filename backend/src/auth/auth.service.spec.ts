@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 
 jest.mock('bcryptjs');
@@ -10,6 +12,7 @@ describe('AuthService', () => {
   let service: AuthService;
   let usersService: jest.Mocked<UsersService>;
   let jwtService: jest.Mocked<JwtService>;
+  let configService: jest.Mocked<ConfigService>;
 
   const mockUser = {
     id: 'user-id-1',
@@ -18,6 +21,7 @@ describe('AuthService', () => {
     firstName: 'John',
     lastName: 'Doe',
     avatarUrl: null,
+    hashedRefreshToken: 'hashed-refresh-token',
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -30,6 +34,8 @@ describe('AuthService', () => {
           provide: UsersService,
           useValue: {
             findByEmail: jest.fn(),
+            findOne: jest.fn(),
+            addRefreshToken: jest.fn(),
           },
         },
         {
@@ -38,12 +44,20 @@ describe('AuthService', () => {
             signAsync: jest.fn(),
           },
         },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn().mockReturnValue('test-secret'),
+            getOrThrow: jest.fn().mockReturnValue('7d'),
+          },
+        },
       ],
     }).compile();
 
     service = module.get<AuthService>(AuthService);
     usersService = module.get(UsersService);
     jwtService = module.get(JwtService);
+    configService = module.get(ConfigService);
   });
 
   it('should be defined', () => {
@@ -79,13 +93,68 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('should return an access token', async () => {
-      jwtService.signAsync.mockResolvedValue('mocked-jwt-token' as any);
+    it('should return accessToken and refreshToken and store the hashed refresh token', async () => {
+      jwtService.signAsync
+        .mockResolvedValueOnce('access-token' as any)
+        .mockResolvedValueOnce('refresh-token' as any);
 
       const result = await service.login('user-id-1', 'Doe');
 
-      expect(jwtService.signAsync).toHaveBeenCalledWith({ sub: 'user-id-1', lastName: 'Doe' });
-      expect(result).toEqual({ accessToken: 'mocked-jwt-token' });
+      expect(jwtService.signAsync).toHaveBeenCalledWith({
+        sub: 'user-id-1',
+        lastName: 'Doe',
+        type: 'access',
+      });
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        { sub: 'user-id-1', type: 'refresh' },
+        { secret: 'test-secret', expiresIn: '7d' },
+      );
+      expect(usersService.addRefreshToken).toHaveBeenCalledWith('refresh-token', 'user-id-1');
+      expect(result).toEqual({ accessToken: 'access-token', refreshToken: 'refresh-token' });
+    });
+  });
+
+  describe('refreshtoken', () => {
+    it('should throw UnauthorizedException when user is not found', async () => {
+      usersService.findOne.mockResolvedValue(null);
+
+      await expect(service.refreshtoken('user-id-1', 'token')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('should throw UnauthorizedException when user has no stored refresh token', async () => {
+      usersService.findOne.mockResolvedValue({ ...mockUser, hashedRefreshToken: null } as any);
+
+      await expect(service.refreshtoken('user-id-1', 'token')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('should throw UnauthorizedException when refresh token is invalid', async () => {
+      usersService.findOne.mockResolvedValue(mockUser as any);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(service.refreshtoken('user-id-1', 'wrong-token')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('should return new accessToken and refreshToken when refresh token is valid', async () => {
+      usersService.findOne.mockResolvedValue(mockUser as any);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      jwtService.signAsync
+        .mockResolvedValueOnce('new-access-token' as any)
+        .mockResolvedValueOnce('new-refresh-token' as any);
+
+      const result = await service.refreshtoken('user-id-1', 'valid-token');
+
+      expect(bcrypt.compare).toHaveBeenCalledWith('valid-token', 'hashed-refresh-token');
+      expect(usersService.addRefreshToken).toHaveBeenCalledWith('new-refresh-token', 'user-id-1');
+      expect(result).toEqual({
+        accessToken: 'new-access-token',
+        refreshToken: 'new-refresh-token',
+      });
     });
   });
 });

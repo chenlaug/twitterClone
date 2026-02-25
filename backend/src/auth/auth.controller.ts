@@ -32,7 +32,6 @@ export class AuthController {
   @UseGuards(JwtRefreshAuthGuard)
   @Post('refresh')
   refresh(@Request() req: { user: { id: string; refreshToken: string } }) {
-    console.log(req.user.id);
     return this.authService.refreshtoken(req.user.id, req.user.refreshToken);
   }
 
