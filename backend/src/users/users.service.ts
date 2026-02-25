@@ -47,4 +47,12 @@ export class UsersService {
   async findByEmail(email: string): Promise<User | null> {
     return await this.db.user.findUnique({ where: { email } });
   }
+
+  async addRefreshToken(refreshToken: string, id: string) {
+    const hashedToken = await bcrypt.hash(refreshToken, SALT_ROUNDS);
+    await this.db.user.update({
+      where: { id },
+      data: { hashedRefreshToken: hashedToken },
+    });
+  }
 }
