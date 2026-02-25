@@ -16,8 +16,8 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) return null;
 
-    const { password: _, ...result } = user;
-    return result;
+    const { id, lastName } = user;
+    return { id, lastName };
   }
 
   async login(id: string, lastName: string) {

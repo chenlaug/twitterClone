@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload) {
+  validate(payload: { sub: number; lastName: string }) {
     return { userId: payload.sub, lastName: payload.lastName };
   }
 }
