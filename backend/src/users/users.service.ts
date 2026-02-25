@@ -43,4 +43,8 @@ export class UsersService {
   async remove(id: string): Promise<User> {
     return await this.db.user.delete({ where: { id } });
   }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return await this.db.user.findUnique({ where: { email } });
+  }
 }
