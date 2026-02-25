@@ -17,7 +17,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(email, password) {
+  async validate(email: string, password: string) {
     const user: { id: number; lastName: string } =
       await this.authService.validateUser(email, password);
     if (!user) {
