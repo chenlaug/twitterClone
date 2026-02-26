@@ -36,6 +36,8 @@ describe('AuthService', () => {
             findByEmail: jest.fn(),
             findOne: jest.fn(),
             addRefreshToken: jest.fn(),
+            removeRefreshToken: jest.fn(),
+            create: jest.fn(),
           },
         },
         {
@@ -55,7 +57,7 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    usersService = module.get(UsersService);
+    usersService = module.get(UsersService) as jest.Mocked<UsersService>;
     jwtService = module.get(JwtService);
     configService = module.get(ConfigService);
   });
@@ -154,6 +156,59 @@ describe('AuthService', () => {
       expect(result).toEqual({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+      });
+    });
+  });
+
+  describe('logout', () => {
+    it('should call removeRefreshToken and return success message', async () => {
+      usersService.removeRefreshToken.mockResolvedValue(undefined as any);
+
+      const result = await service.logout('user-id-1');
+
+      expect(usersService.removeRefreshToken).toHaveBeenCalledWith('user-id-1');
+      expect(result).toEqual({ message: 'Logged out successfully' });
+    });
+  });
+
+  describe('register', () => {
+    it('should call usersService.create and return success message', async () => {
+      usersService.create.mockResolvedValue(mockUser as any);
+
+      const result = await service.register(
+        'test@example.com',
+        'password123',
+        'John',
+        'Doe',
+      );
+
+      expect(usersService.create).toHaveBeenCalledWith({
+        email: 'test@example.com',
+        password: 'password123',
+        firstName: 'John',
+        lastName: 'Doe',
+        avatarUrl: undefined,
+      });
+      expect(result).toEqual({ message: 'User registered successfully' });
+    });
+
+    it('should pass avatarUrl when provided', async () => {
+      usersService.create.mockResolvedValue(mockUser as any);
+
+      await service.register(
+        'test@example.com',
+        'password123',
+        'John',
+        'Doe',
+        'https://example.com/avatar.png',
+      );
+
+      expect(usersService.create).toHaveBeenCalledWith({
+        email: 'test@example.com',
+        password: 'password123',
+        firstName: 'John',
+        lastName: 'Doe',
+        avatarUrl: 'https://example.com/avatar.png',
       });
     });
   });

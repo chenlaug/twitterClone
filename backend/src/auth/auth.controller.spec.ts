@@ -14,7 +14,9 @@ describe('AuthController', () => {
           provide: AuthService,
           useValue: {
             login: jest.fn(),
+            register: jest.fn(),
             refreshtoken: jest.fn(),
+            logout: jest.fn(),
           },
         },
       ],
@@ -52,6 +54,54 @@ describe('AuthController', () => {
     });
   });
 
+  describe('register', () => {
+    it('should call authService.register and return success message', async () => {
+      (authService.register as jest.Mock).mockResolvedValue({
+        message: 'User registered successfully',
+      });
+
+      const body = {
+        email: 'test@example.com',
+        password: 'password123',
+        firstName: 'John',
+        lastName: 'Doe',
+      };
+      const result = await controller.register(body);
+
+      expect(authService.register).toHaveBeenCalledWith(
+        'test@example.com',
+        'password123',
+        'John',
+        'Doe',
+        undefined,
+      );
+      expect(result).toEqual({ message: 'User registered successfully' });
+    });
+
+    it('should pass avatarUrl when provided', async () => {
+      (authService.register as jest.Mock).mockResolvedValue({
+        message: 'User registered successfully',
+      });
+
+      const body = {
+        email: 'test@example.com',
+        password: 'password123',
+        firstName: 'John',
+        lastName: 'Doe',
+        avatarUrl: 'https://example.com/avatar.png',
+      };
+      await controller.register(body);
+
+      expect(authService.register).toHaveBeenCalledWith(
+        'test@example.com',
+        'password123',
+        'John',
+        'Doe',
+        'https://example.com/avatar.png',
+      );
+    });
+  });
+
   describe('refresh', () => {
     it('should call authService.refreshtoken and return new tokens', async () => {
       authService.refreshtoken.mockResolvedValue({
@@ -67,6 +117,20 @@ describe('AuthController', () => {
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
       });
+    });
+  });
+
+  describe('logout', () => {
+    it('should call authService.logout and return success message', async () => {
+      (authService.logout as jest.Mock).mockResolvedValue({
+        message: 'Logged out successfully',
+      });
+
+      const req = { user: { id: 'user-id-1', lastName: 'Doe' } };
+      const result = await controller.logout(req);
+
+      expect(authService.logout).toHaveBeenCalledWith('user-id-1');
+      expect(result).toEqual({ message: 'Logged out successfully' });
     });
   });
 });
