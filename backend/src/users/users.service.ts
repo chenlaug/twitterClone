@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { DbService } from 'src/db/db.service';
+import { DbService } from '../db/db.service';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import bcrypt from 'bcryptjs';
 import { User } from '@prisma/client';
@@ -42,5 +42,24 @@ export class UsersService {
 
   async remove(id: string): Promise<User> {
     return await this.db.user.delete({ where: { id } });
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return await this.db.user.findUnique({ where: { email } });
+  }
+
+  async addRefreshToken(refreshToken: string, id: string) {
+    const hashedToken = await bcrypt.hash(refreshToken, SALT_ROUNDS);
+    await this.db.user.update({
+      where: { id },
+      data: { hashedRefreshToken: hashedToken },
+    });
+  }
+
+  async removeRefreshToken(id: string) {
+    await this.db.user.update({
+      where: { id },
+      data: { hashedRefreshToken: null },
+    });
   }
 }
