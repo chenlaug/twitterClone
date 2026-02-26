@@ -67,4 +67,21 @@ export class AuthService {
     await this.usersService.removeRefreshToken(id);
     return { message: 'Logged out successfully' };
   }
+
+  async register(
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+    avatarUrl?: string,
+  ) {
+    await this.usersService.create({
+      email,
+      password,
+      firstName,
+      lastName,
+      avatarUrl,
+    });
+    return { message: 'User registered successfully' };
+  }
 }

@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   HttpCode,
   HttpStatus,
@@ -19,6 +20,26 @@ export class AuthController {
   @Post('login')
   login(@Request() req: { user: { id: string; lastName: string } }) {
     return this.authService.login(req.user.id, req.user.lastName);
+  }
+
+  @Post('register')
+  register(
+    @Body()
+    body: {
+      email: string;
+      password: string;
+      firstName: string;
+      lastName: string;
+      avatarUrl?: string;
+    },
+  ) {
+    return this.authService.register(
+      body.email,
+      body.password,
+      body.firstName,
+      body.lastName,
+      body.avatarUrl,
+    );
   }
 
   @UseGuards(JwtAuthGuard)
