@@ -17,7 +17,7 @@ export default function Home() {
             <Link href="/Login">Se connecter</Link>
           </Button>
           <Button asChild variant="outline" className="w-full" size="lg">
-            <Link href="/login/google">Continuer avec Google</Link>
+            <Link href="/Test">Continuer avec Google</Link>
           </Button>
           <Button asChild variant="secondary" className="w-full" size="lg">
             <Link href="/Signin">Créer un compte</Link>
