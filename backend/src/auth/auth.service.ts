@@ -34,7 +34,7 @@ export class AuthService {
     });
 
     await this.usersService.addRefreshToken(refreshToken, id);
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken, user: { id, lastName } };
   }
 
   async refreshtoken(id: string, refreshToken: string) {
@@ -60,7 +60,11 @@ export class AuthService {
     });
     await this.usersService.addRefreshToken(newRefreshToken, id);
 
-    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      user: { id, lastName: user.lastName },
+    };
   }
 
   async logout(id: string) {

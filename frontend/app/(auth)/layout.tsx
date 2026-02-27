@@ -4,6 +4,7 @@ import { useAuthStore } from "@/store/authStore"
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const user = useAuthStore((state) => state.user)
+    console.log(user);
 
   return (
     <div>
