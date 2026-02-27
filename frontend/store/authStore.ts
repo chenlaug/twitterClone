@@ -5,7 +5,7 @@ type User = {
   email: string
   lastName: string
   firstName: string
-  avatarUr?: string
+  avatarUrl?: string
 }
 
 type AuthStore = {

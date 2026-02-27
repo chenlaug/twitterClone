@@ -16,7 +16,9 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { UseLogin } from '@/hooks/useAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -37,8 +39,14 @@ export default function FormLogin() {
       password: '',
     },
   })
+
+  const login = UseLogin()
+  const router = useRouter()
+
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data)
+    login.mutate(data,
+       {onSuccess: () => router.push('/')}
+    )
   }
 
   return (

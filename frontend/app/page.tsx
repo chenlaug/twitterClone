@@ -14,13 +14,13 @@ export default function Home() {
         </p>
         <div className="flex w-full max-w-xs flex-col gap-3">
           <Button asChild className="w-full" size="lg">
-            <Link href="/Login">Se connecter</Link>
+            <Link href="/login">Se connecter</Link>
           </Button>
           <Button asChild variant="outline" className="w-full" size="lg">
             <Link href="/Test">Continuer avec Google</Link>
           </Button>
           <Button asChild variant="secondary" className="w-full" size="lg">
-            <Link href="/Signin">Créer un compte</Link>
+            <Link href="/signin">Créer un compte</Link>
           </Button>
         </div>
       </div>
