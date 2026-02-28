@@ -112,7 +112,7 @@ describe('AuthService', () => {
         { secret: 'test-secret', expiresIn: '7d' },
       );
       expect(usersService.addRefreshToken).toHaveBeenCalledWith('refresh-token', 'user-id-1');
-      expect(result).toEqual({ accessToken: 'access-token', refreshToken: 'refresh-token' });
+      expect(result).toEqual({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'user-id-1', lastName: 'Doe' } });
     });
   });
 
@@ -156,6 +156,7 @@ describe('AuthService', () => {
       expect(result).toEqual({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        user: { id: 'user-id-1', lastName: 'Doe' },
       });
     });
   });

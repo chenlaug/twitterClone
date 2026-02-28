@@ -35,13 +35,18 @@ describe('AuthController', () => {
       authService.login.mockResolvedValue({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
+        user: { id: 'user-id-1', lastName: 'Doe' },
       });
 
       const req = { user: { id: 'user-id-1', lastName: 'Doe' } };
       const result = await controller.login(req);
 
       expect(authService.login).toHaveBeenCalledWith('user-id-1', 'Doe');
-      expect(result).toEqual({ accessToken: 'access-token', refreshToken: 'refresh-token' });
+      expect(result).toEqual({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: { id: 'user-id-1', lastName: 'Doe' },
+      });
     });
   });
 
@@ -107,15 +112,22 @@ describe('AuthController', () => {
       authService.refreshtoken.mockResolvedValue({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        user: { id: 'user-id-1', lastName: 'Doe' },
       });
 
-      const req = { user: { id: 'user-id-1', refreshToken: 'old-refresh-token' } };
+      const req = {
+        user: { id: 'user-id-1', refreshToken: 'old-refresh-token' },
+      };
       const result = await controller.refresh(req);
 
-      expect(authService.refreshtoken).toHaveBeenCalledWith('user-id-1', 'old-refresh-token');
+      expect(authService.refreshtoken).toHaveBeenCalledWith(
+        'user-id-1',
+        'old-refresh-token',
+      );
       expect(result).toEqual({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        user: { id: 'user-id-1', lastName: 'Doe' },
       });
     });
   });

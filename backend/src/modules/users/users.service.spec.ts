@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
-import { DbService } from '../db/db.service';
+import { DbService } from '@db/db.service';
 import { ConflictException } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import bcrypt from 'bcryptjs';
@@ -74,20 +74,27 @@ describe('UsersService', () => {
 
     it('should throw ConflictException when email is already in use', async () => {
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-password');
-      const prismaError = new PrismaClientKnownRequestError('Unique constraint failed', {
-        code: 'P2002',
-        clientVersion: '5.0.0',
-      });
+      const prismaError = new PrismaClientKnownRequestError(
+        'Unique constraint failed',
+        {
+          code: 'P2002',
+          clientVersion: '5.0.0',
+        },
+      );
       db.user.create.mockRejectedValue(prismaError);
 
-      await expect(service.create(createDto)).rejects.toThrow(ConflictException);
+      await expect(service.create(createDto)).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should rethrow unknown errors', async () => {
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-password');
       db.user.create.mockRejectedValue(new Error('Unexpected DB error'));
 
-      await expect(service.create(createDto)).rejects.toThrow('Unexpected DB error');
+      await expect(service.create(createDto)).rejects.toThrow(
+        'Unexpected DB error',
+      );
     });
   });
 
@@ -107,7 +114,9 @@ describe('UsersService', () => {
 
       const result = await service.findOne('user-id-1');
 
-      expect(db.user.findUnique).toHaveBeenCalledWith({ where: { id: 'user-id-1' } });
+      expect(db.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 'user-id-1' },
+      });
       expect(result).toEqual(mockUser);
     });
 
@@ -127,7 +136,10 @@ describe('UsersService', () => {
 
       const result = await service.update('user-id-1', updateDto);
 
-      expect(db.user.update).toHaveBeenCalledWith({ where: { id: 'user-id-1' }, data: updateDto });
+      expect(db.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-id-1' },
+        data: updateDto,
+      });
       expect(result.firstName).toBe('Jane');
     });
   });
@@ -138,7 +150,9 @@ describe('UsersService', () => {
 
       const result = await service.remove('user-id-1');
 
-      expect(db.user.delete).toHaveBeenCalledWith({ where: { id: 'user-id-1' } });
+      expect(db.user.delete).toHaveBeenCalledWith({
+        where: { id: 'user-id-1' },
+      });
       expect(result).toEqual(mockUser);
     });
   });
@@ -149,7 +163,9 @@ describe('UsersService', () => {
 
       const result = await service.findByEmail('test@example.com');
 
-      expect(db.user.findUnique).toHaveBeenCalledWith({ where: { email: 'test@example.com' } });
+      expect(db.user.findUnique).toHaveBeenCalledWith({
+        where: { email: 'test@example.com' },
+      });
       expect(result).toEqual(mockUser);
     });
 
