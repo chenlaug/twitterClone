@@ -41,7 +41,7 @@ export class UsersService {
     });
   }
 
-  // Retrieve a single user by ID
+  // Retrieve a single user by ID for genreteing tokens
   async findOne(id: string): Promise<FindOneUserReturnDto | null> {
     return await this.db.user.findUnique({
       where: { id },
@@ -49,7 +49,6 @@ export class UsersService {
         id: true,
         email: true,
         firstName: true,
-        lastName: true,
         hashedRefreshToken: true,
       },
     });

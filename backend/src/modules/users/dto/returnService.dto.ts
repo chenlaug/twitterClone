@@ -2,7 +2,6 @@ export class FindOneUserReturnDto {
   id!: string;
   email!: string;
   firstName!: string;
-  lastName!: string;
   hashedRefreshToken!: string | null;
 }
 

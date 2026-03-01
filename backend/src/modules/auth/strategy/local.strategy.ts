@@ -5,7 +5,8 @@ import {
   UnauthorizedException,
   Dependencies,
 } from '@nestjs/common';
-import { AuthService } from '../auth.service';
+import { AuthService } from '@modules/auth/auth.service';
+import { ReturnValidateUserDto } from '@modules/auth/dto/output.dto';
 
 @Injectable()
 @Dependencies(AuthService)
@@ -20,8 +21,8 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
   async validate(
     email: string,
     password: string,
-  ): Promise<{ id: string; firstName: string; email: string } | null> {
-    const user = await this.authService.validateUser(email, password);
+  ): Promise<ReturnValidateUserDto | null> {
+    const user = await this.authService.validateUser({ email, password });
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }

@@ -68,13 +68,13 @@ describe('AuthService', () => {
     it('should return id, firstName and email when credentials are valid', async () => {
       usersService.findByEmail.mockResolvedValue(mockUser as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-
-      const result = await service.validateUser('test@example.com', 'password');
+      const userInfo = { email: mockUser.email, password: mockUser.password };
+      const result = await service.validateUser(userInfo);
 
       expect(result).toEqual({
-        id: 'user-id-1',
-        firstName: 'John',
-        email: 'test@example.com',
+        id: mockUser.id,
+        firstName: mockUser.firstName,
+        email: mockUser.email,
       });
     });
 
@@ -82,7 +82,10 @@ describe('AuthService', () => {
       usersService.findByEmail.mockResolvedValue(null);
 
       await expect(
-        service.validateUser('notfound@example.com', 'password'),
+        service.validateUser({
+          email: 'notfound@example.com',
+          password: 'password',
+        }),
       ).rejects.toThrow(UnauthorizedException);
     });
 
@@ -91,7 +94,10 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(
-        service.validateUser('test@example.com', 'wrong-password'),
+        service.validateUser({
+          email: mockUser.email,
+          password: 'wrong-password',
+        }),
       ).rejects.toThrow(UnauthorizedException);
     });
   });

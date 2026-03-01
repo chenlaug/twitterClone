@@ -115,7 +115,6 @@ describe('UsersService', () => {
         id: mockUser.id,
         email: mockUser.email,
         firstName: mockUser.firstName,
-        lastName: mockUser.lastName,
         hashedRefreshToken: mockUser.hashedRefreshToken,
       };
       db.user.findUnique.mockResolvedValue(selectedUser);
@@ -128,7 +127,6 @@ describe('UsersService', () => {
           id: true,
           email: true,
           firstName: true,
-          lastName: true,
           hashedRefreshToken: true,
         },
       });
@@ -136,7 +134,6 @@ describe('UsersService', () => {
         id: mockUser.id,
         email: mockUser.email,
         firstName: mockUser.firstName,
-        lastName: mockUser.lastName,
         hashedRefreshToken: mockUser.hashedRefreshToken,
       });
     });

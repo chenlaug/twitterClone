@@ -14,6 +14,7 @@ describe('UsersController', () => {
     firstName: 'John',
     lastName: 'Doe',
     avatarUrl: null,
+    hashedRefreshToken: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

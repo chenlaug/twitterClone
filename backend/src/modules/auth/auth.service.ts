@@ -1,9 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
+import { UsersService } from '@modules/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'crypto';
+import {
+  ReturnGenerationTokenDto,
+  ReturnLoginDto,
+  ReturnRefreshTokenDto,
+  ReturnValidateUserDto,
+} from '@modules/auth/dto/output.dto';
+import { InputValidateUserDto } from '@modules/auth/dto/request.dto';
 
 @Injectable()
 export class AuthService {
@@ -15,13 +22,12 @@ export class AuthService {
 
   // Validate user credentials and return user info if valid
   async validateUser(
-    email: string,
-    password: string,
-  ): Promise<{ id: string; firstName: string; email: string } | null> {
-    const user = await this.usersService.findByEmail(email);
+    data: InputValidateUserDto,
+  ): Promise<ReturnValidateUserDto | null> {
+    const user = await this.usersService.findByEmail(data.email);
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(data.password, user.password);
     if (!isPasswordValid)
       throw new UnauthorizedException('Invalid credentials');
 
@@ -33,11 +39,7 @@ export class AuthService {
     id: string,
     firstName: string,
     email: string,
-  ): Promise<{
-    accessToken: string;
-    refreshToken: string;
-    user: { id: string; firstName: string; email: string };
-  }> {
+  ): Promise<ReturnLoginDto> {
     const payload = { sub: id, firstName, email, type: 'access' };
     const refreshPayload = { sub: id, type: 'refresh' };
     const accessToken = await this.jwtService.signAsync(payload);
@@ -55,11 +57,7 @@ export class AuthService {
   async refreshtoken(
     id: string,
     refreshToken: string,
-  ): Promise<{
-    accessToken: string;
-    refreshToken: string;
-    user: { id: string; firstName: string; email: string };
-  }> {
+  ): Promise<ReturnRefreshTokenDto> {
     const user = await this.usersService.findOne(id);
     if (!user || !user.hashedRefreshToken) {
       throw new UnauthorizedException('User not found');
@@ -105,10 +103,7 @@ export class AuthService {
     id: string;
     firstName: string;
     email: string;
-  }): Promise<{
-    accessToken: string;
-    refreshToken: string;
-  }> {
+  }): Promise<ReturnGenerationTokenDto> {
     const refreshId = randomBytes(16).toString('hex');
 
     const newPayload = {
