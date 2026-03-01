@@ -12,7 +12,6 @@ describe('AuthService', () => {
   let service: AuthService;
   let usersService: jest.Mocked<UsersService>;
   let jwtService: jest.Mocked<JwtService>;
-  let configService: jest.Mocked<ConfigService>;
 
   const mockUser = {
     id: 'user-id-1',
@@ -57,9 +56,8 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    usersService = module.get(UsersService) as jest.Mocked<UsersService>;
+    usersService = module.get(UsersService);
     jwtService = module.get(JwtService);
-    configService = module.get(ConfigService);
   });
 
   it('should be defined', () => {
@@ -67,30 +65,34 @@ describe('AuthService', () => {
   });
 
   describe('validateUser', () => {
-    it('should return id and lastName when credentials are valid', async () => {
+    it('should return id, firstName and email when credentials are valid', async () => {
       usersService.findByEmail.mockResolvedValue(mockUser as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const result = await service.validateUser('test@example.com', 'password');
 
-      expect(result).toEqual({ id: 'user-id-1', lastName: 'Doe' });
+      expect(result).toEqual({
+        id: 'user-id-1',
+        firstName: 'John',
+        email: 'test@example.com',
+      });
     });
 
-    it('should return null when user is not found', async () => {
+    it('should throw UnauthorizedException when user is not found', async () => {
       usersService.findByEmail.mockResolvedValue(null);
 
-      const result = await service.validateUser('notfound@example.com', 'password');
-
-      expect(result).toBeNull();
+      await expect(
+        service.validateUser('notfound@example.com', 'password'),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
-    it('should return null when password is invalid', async () => {
+    it('should throw UnauthorizedException when password is invalid', async () => {
       usersService.findByEmail.mockResolvedValue(mockUser as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      const result = await service.validateUser('test@example.com', 'wrong-password');
-
-      expect(result).toBeNull();
+      await expect(
+        service.validateUser('test@example.com', 'wrong-password'),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 
@@ -100,19 +102,31 @@ describe('AuthService', () => {
         .mockResolvedValueOnce('access-token' as any)
         .mockResolvedValueOnce('refresh-token' as any);
 
-      const result = await service.login('user-id-1', 'Doe');
+      const result = await service.login(
+        'user-id-1',
+        'John',
+        'test@example.com',
+      );
 
       expect(jwtService.signAsync).toHaveBeenCalledWith({
         sub: 'user-id-1',
-        lastName: 'Doe',
+        firstName: 'John',
+        email: 'test@example.com',
         type: 'access',
       });
       expect(jwtService.signAsync).toHaveBeenCalledWith(
         { sub: 'user-id-1', type: 'refresh' },
         { secret: 'test-secret', expiresIn: '7d' },
       );
-      expect(usersService.addRefreshToken).toHaveBeenCalledWith('refresh-token', 'user-id-1');
-      expect(result).toEqual({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'user-id-1', lastName: 'Doe' } });
+      expect(usersService.addRefreshToken).toHaveBeenCalledWith(
+        'refresh-token',
+        'user-id-1',
+      );
+      expect(result).toEqual({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
+      });
     });
   });
 
@@ -126,7 +140,10 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException when user has no stored refresh token', async () => {
-      usersService.findOne.mockResolvedValue({ ...mockUser, hashedRefreshToken: null } as any);
+      usersService.findOne.mockResolvedValue({
+        ...mockUser,
+        hashedRefreshToken: null,
+      } as any);
 
       await expect(service.refreshtoken('user-id-1', 'token')).rejects.toThrow(
         UnauthorizedException,
@@ -137,9 +154,9 @@ describe('AuthService', () => {
       usersService.findOne.mockResolvedValue(mockUser as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      await expect(service.refreshtoken('user-id-1', 'wrong-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        service.refreshtoken('user-id-1', 'wrong-token'),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
     it('should return new accessToken and refreshToken when refresh token is valid', async () => {
@@ -151,24 +168,32 @@ describe('AuthService', () => {
 
       const result = await service.refreshtoken('user-id-1', 'valid-token');
 
-      expect(bcrypt.compare).toHaveBeenCalledWith('valid-token', 'hashed-refresh-token');
-      expect(usersService.addRefreshToken).toHaveBeenCalledWith('new-refresh-token', 'user-id-1');
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'valid-token',
+        'hashed-refresh-token',
+      );
+      expect(usersService.addRefreshToken).toHaveBeenCalledWith(
+        'new-refresh-token',
+        'user-id-1',
+      );
       expect(result).toEqual({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
-        user: { id: 'user-id-1', lastName: 'Doe' },
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
       });
     });
   });
 
   describe('logout', () => {
-    it('should call removeRefreshToken and return success message', async () => {
-      usersService.removeRefreshToken.mockResolvedValue(undefined as any);
+    it('should call removeRefreshToken and return its result', async () => {
+      usersService.removeRefreshToken.mockResolvedValue({
+        message: 'Refresh token removed successfully',
+      });
 
       const result = await service.logout('user-id-1');
 
       expect(usersService.removeRefreshToken).toHaveBeenCalledWith('user-id-1');
-      expect(result).toEqual({ message: 'Logged out successfully' });
+      expect(result).toEqual({ message: 'Refresh token removed successfully' });
     });
   });
 

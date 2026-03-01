@@ -17,12 +17,14 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(email: string, password: string) {
-    const user: { id: number; lastName: string } =
-      await this.authService.validateUser(email, password);
+  async validate(
+    email: string,
+    password: string,
+  ): Promise<{ id: string; firstName: string; email: string } | null> {
+    const user = await this.authService.validateUser(email, password);
     if (!user) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Invalid email or password');
     }
-    return { id: user.id, lastName: user.lastName };
+    return { id: user.id, firstName: user.firstName, email: user.email };
   }
 }

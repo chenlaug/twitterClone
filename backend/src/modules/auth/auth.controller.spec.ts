@@ -31,31 +31,43 @@ describe('AuthController', () => {
   });
 
   describe('login', () => {
-    it('should call authService.login and return tokens', async () => {
+    it('should call authService.login with id, firstName and email and return tokens', async () => {
       authService.login.mockResolvedValue({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
-        user: { id: 'user-id-1', lastName: 'Doe' },
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
       });
 
-      const req = { user: { id: 'user-id-1', lastName: 'Doe' } };
+      const req = {
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
+      };
       const result = await controller.login(req);
 
-      expect(authService.login).toHaveBeenCalledWith('user-id-1', 'Doe');
+      expect(authService.login).toHaveBeenCalledWith(
+        'user-id-1',
+        'John',
+        'test@example.com',
+      );
       expect(result).toEqual({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
-        user: { id: 'user-id-1', lastName: 'Doe' },
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
       });
     });
   });
 
   describe('me', () => {
     it('should return the user from the request', () => {
-      const req = { user: { id: 'user-id-1', lastName: 'Doe' } };
+      const req = {
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
+      };
       const result = controller.me(req);
 
-      expect(result).toEqual({ id: 'user-id-1', lastName: 'Doe' });
+      expect(result).toEqual({
+        id: 'user-id-1',
+        firstName: 'John',
+        email: 'test@example.com',
+      });
     });
   });
 
@@ -112,7 +124,7 @@ describe('AuthController', () => {
       authService.refreshtoken.mockResolvedValue({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
-        user: { id: 'user-id-1', lastName: 'Doe' },
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
       });
 
       const req = {
@@ -127,7 +139,7 @@ describe('AuthController', () => {
       expect(result).toEqual({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
-        user: { id: 'user-id-1', lastName: 'Doe' },
+        user: { id: 'user-id-1', firstName: 'John', email: 'test@example.com' },
       });
     });
   });
@@ -135,14 +147,14 @@ describe('AuthController', () => {
   describe('logout', () => {
     it('should call authService.logout and return success message', async () => {
       (authService.logout as jest.Mock).mockResolvedValue({
-        message: 'Logged out successfully',
+        message: 'Refresh token removed successfully',
       });
 
-      const req = { user: { id: 'user-id-1', lastName: 'Doe' } };
+      const req = { user: { id: 'user-id-1' } };
       const result = await controller.logout(req);
 
       expect(authService.logout).toHaveBeenCalledWith('user-id-1');
-      expect(result).toEqual({ message: 'Logged out successfully' });
+      expect(result).toEqual({ message: 'Refresh token removed successfully' });
     });
   });
 });

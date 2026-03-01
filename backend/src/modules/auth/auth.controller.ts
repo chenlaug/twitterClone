@@ -18,8 +18,18 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(LocalAuthGuard)
   @Post('login')
-  login(@Request() req: { user: { id: string; lastName: string } }) {
-    return this.authService.login(req.user.id, req.user.lastName);
+  login(
+    @Request() req: { user: { id: string; firstName: string; email: string } },
+  ): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: { id: string; firstName: string; email: string };
+  }> {
+    return this.authService.login(
+      req.user.id,
+      req.user.firstName,
+      req.user.email,
+    );
   }
 
   @Post('register')
@@ -32,7 +42,7 @@ export class AuthController {
       lastName: string;
       avatarUrl?: string;
     },
-  ) {
+  ): Promise<{ message: string }> {
     return this.authService.register(
       body.email,
       body.password,
@@ -45,7 +55,9 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('me')
-  me(@Request() req: { user: { id: string; lastName: string } }) {
+  me(
+    @Request() req: { user: { id: string; firstName: string; email: string } },
+  ): { id: string; firstName: string; email: string } {
     return req.user;
   }
 

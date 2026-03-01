@@ -3,6 +3,7 @@ import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -12,19 +13,32 @@ export class AuthService {
     private readonly configService: ConfigService,
   ) {}
 
-  async validateUser(email: string, password: string): Promise<any> {
+  // Validate user credentials and return user info if valid
+  async validateUser(
+    email: string,
+    password: string,
+  ): Promise<{ id: string; firstName: string; email: string } | null> {
     const user = await this.usersService.findByEmail(email);
-    if (!user) return null;
+    if (!user) throw new UnauthorizedException('Invalid credentials');
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) return null;
+    if (!isPasswordValid)
+      throw new UnauthorizedException('Invalid credentials');
 
-    const { id, lastName } = user;
-    return { id, lastName };
+    return { id: user.id, firstName: user.firstName, email: user.email };
   }
 
-  async login(id: string, lastName: string) {
-    const payload = { sub: id, lastName, type: 'access' };
+  // Generate access and refresh tokens for the authenticated user
+  async login(
+    id: string,
+    firstName: string,
+    email: string,
+  ): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: { id: string; firstName: string; email: string };
+  }> {
+    const payload = { sub: id, firstName, email, type: 'access' };
     const refreshPayload = { sub: id, type: 'refresh' };
     const accessToken = await this.jwtService.signAsync(payload);
 
@@ -34,10 +48,18 @@ export class AuthService {
     });
 
     await this.usersService.addRefreshToken(refreshToken, id);
-    return { accessToken, refreshToken, user: { id, lastName } };
+    return { accessToken, refreshToken, user: { id, firstName, email } };
   }
 
-  async refreshtoken(id: string, refreshToken: string) {
+  // Validate the refresh token and generate new tokens if valid
+  async refreshtoken(
+    id: string,
+    refreshToken: string,
+  ): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: { id: string; firstName: string; email: string };
+  }> {
     const user = await this.usersService.findOne(id);
     if (!user || !user.hashedRefreshToken) {
       throw new UnauthorizedException('User not found');
@@ -49,27 +71,16 @@ export class AuthService {
     if (!isRefreshTokenValid) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-
-    const newPayload = { sub: id, lastName: user.lastName, type: 'access' };
-    const newAccessToken = await this.jwtService.signAsync(newPayload);
-
-    const newRefreshPayload = { sub: id, type: 'refresh' };
-    const newRefreshToken = await this.jwtService.signAsync(newRefreshPayload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: this.configService.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
-    });
-    await this.usersService.addRefreshToken(newRefreshToken, id);
-
+    const tokens = await this.genreationToken(user);
     return {
-      accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
-      user: { id, lastName: user.lastName },
+      ...tokens,
+      user: { id: user.id, firstName: user.firstName, email: user.email },
     };
   }
 
-  async logout(id: string) {
-    await this.usersService.removeRefreshToken(id);
-    return { message: 'Logged out successfully' };
+  // revoke the refresh token by removing it from the database
+  async logout(id: string): Promise<{ message: string }> {
+    return await this.usersService.removeRefreshToken(id);
   }
 
   async register(
@@ -78,7 +89,7 @@ export class AuthService {
     firstName: string,
     lastName: string,
     avatarUrl?: string,
-  ) {
+  ): Promise<{ message: string }> {
     await this.usersService.create({
       email,
       password,
@@ -87,5 +98,33 @@ export class AuthService {
       avatarUrl,
     });
     return { message: 'User registered successfully' };
+  }
+
+  // Helper method to generate new access and refresh tokens for a user
+  async genreationToken(user: {
+    id: string;
+    firstName: string;
+    email: string;
+  }): Promise<{
+    accessToken: string;
+    refreshToken: string;
+  }> {
+    const refreshId = randomBytes(16).toString('hex');
+
+    const newPayload = {
+      sub: user.id,
+      firstName: user.firstName,
+      email: user.email,
+      type: 'access',
+    };
+    const newRefreshPayload = { sub: user.id, refreshId, type: 'refresh' };
+    const newAccessToken = await this.jwtService.signAsync(newPayload);
+
+    const newRefreshToken = await this.jwtService.signAsync(newRefreshPayload, {
+      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+      expiresIn: this.configService.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
+    });
+    await this.usersService.addRefreshToken(newRefreshToken, user.id);
+    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
   }
 }
