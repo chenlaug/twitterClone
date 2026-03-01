@@ -1,10 +1,14 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from '@modules/users/dto/create-user.dto';
+import { UpdateUserDto } from '@modules/users/dto/update-user.dto';
 import { DbService } from '@db/db.service';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import bcrypt from 'bcryptjs';
 import { User } from '@prisma/client';
+import {
+  FindByEmailUserReturnDto,
+  FindOneUserReturnDto,
+} from './dto/returnService.dto';
 
 const SALT_ROUNDS = 10;
 @Injectable()
@@ -35,13 +39,7 @@ export class UsersService {
   }
 
   // Retrieve a single user by ID
-  async findOne(id: string): Promise<{
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    hashedRefreshToken: string | null;
-  } | null> {
+  async findOne(id: string): Promise<FindOneUserReturnDto | null> {
     return await this.db.user.findUnique({
       where: { id },
       select: {
@@ -55,8 +53,12 @@ export class UsersService {
   }
 
   // update user information
-  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
-    return await this.db.user.update({ where: { id }, data: updateUserDto });
+  async update(
+    id: string,
+    updateUserDto: UpdateUserDto,
+  ): Promise<{ message: string }> {
+    await this.db.user.update({ where: { id }, data: updateUserDto });
+    return { message: 'User updated successfully' };
   }
 
   // This method is not used in the current implementation but can be useful for admin functionalities
@@ -66,13 +68,7 @@ export class UsersService {
   }
 
   // Find a user by email, used for authentication
-  async findByEmail(email: string): Promise<{
-    id: string;
-    email: string;
-    firstName: string;
-    password: string;
-    hashedRefreshToken: string | null;
-  } | null> {
+  async findByEmail(email: string): Promise<FindByEmailUserReturnDto | null> {
     return await this.db.user.findUnique({
       where: { email },
       select: {

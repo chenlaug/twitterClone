@@ -161,7 +161,7 @@ describe('UsersService', () => {
         where: { id: mockUser.id },
         data: updateDto,
       });
-      expect(result.firstName).toBe('Jane');
+      expect(result).toEqual({ message: 'User updated successfully' });
     });
   });
 
