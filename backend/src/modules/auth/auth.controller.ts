@@ -7,10 +7,11 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { LocalAuthGuard } from './guard/local-auth.guard';
-import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './guard/jwt-auth.guard';
-import { JwtRefreshAuthGuard } from './guard/jwt-refresh-auth.guard';
+import { LocalAuthGuard } from '@modules/auth/guard/local-auth.guard';
+import { AuthService } from '@modules/auth/auth.service';
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { JwtRefreshAuthGuard } from '@modules/auth/guard/jwt-refresh-auth.guard';
+import { ReturnLoginDto, ReturnMeDto } from '@modules/auth/dto/output.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -18,8 +19,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(LocalAuthGuard)
   @Post('login')
-  login(@Request() req: { user: { id: string; lastName: string } }) {
-    return this.authService.login(req.user.id, req.user.lastName);
+  login(
+    @Request() req: { user: { id: string; firstName: string; email: string } },
+  ): Promise<ReturnLoginDto> {
+    return this.authService.login(
+      req.user.id,
+      req.user.firstName,
+      req.user.email,
+    );
   }
 
   @Post('register')
@@ -32,7 +39,7 @@ export class AuthController {
       lastName: string;
       avatarUrl?: string;
     },
-  ) {
+  ): Promise<{ message: string }> {
     return this.authService.register(
       body.email,
       body.password,
@@ -45,7 +52,9 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('me')
-  me(@Request() req: { user: { id: string; lastName: string } }) {
+  me(
+    @Request() req: { user: { id: string; firstName: string; email: string } },
+  ): ReturnMeDto {
     return req.user;
   }
 

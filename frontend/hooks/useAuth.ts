@@ -15,6 +15,8 @@ export function UseLogin() {
       return response
     },
     onSuccess: (data) => {
+      console.log(data);
+      
       setUser(data.user)
       queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     },

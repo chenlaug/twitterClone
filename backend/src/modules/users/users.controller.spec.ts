@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { User } from '@prisma/client';
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -13,6 +14,7 @@ describe('UsersController', () => {
     firstName: 'John',
     lastName: 'Doe',
     avatarUrl: null,
+    hashedRefreshToken: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -50,7 +52,7 @@ describe('UsersController', () => {
         lastName: 'Doe',
         password: 'password123',
       };
-      usersService.create.mockResolvedValue(mockUser as any);
+      usersService.create.mockResolvedValue(mockUser as User);
 
       const result = await controller.create(createDto);
 
@@ -61,7 +63,7 @@ describe('UsersController', () => {
 
   describe('findAll', () => {
     it('should return all users', async () => {
-      usersService.findAll.mockResolvedValue([mockUser] as any);
+      usersService.findAll.mockResolvedValue([mockUser] as User[]);
 
       const result = await controller.findAll();
 
@@ -71,11 +73,11 @@ describe('UsersController', () => {
 
   describe('findOne', () => {
     it('should return a user by id', async () => {
-      usersService.findOne.mockResolvedValue(mockUser as any);
+      usersService.findOne.mockResolvedValue(mockUser);
 
-      const result = await controller.findOne('user-id-1');
+      const result = await controller.findOne(mockUser.id);
 
-      expect(usersService.findOne).toHaveBeenCalledWith('user-id-1');
+      expect(usersService.findOne).toHaveBeenCalledWith(mockUser.id);
       expect(result).toEqual(mockUser);
     });
   });
@@ -83,23 +85,27 @@ describe('UsersController', () => {
   describe('update', () => {
     it('should update and return the user', async () => {
       const updateDto = { firstName: 'Jane' };
-      usersService.update.mockResolvedValue({ ...mockUser, firstName: 'Jane' } as any);
+      usersService.update.mockResolvedValue({
+        message: 'User updated successfully',
+      });
 
-      const result = await controller.update('user-id-1', updateDto);
+      const result = await controller.update(mockUser.id, updateDto);
 
-      expect(usersService.update).toHaveBeenCalledWith('user-id-1', updateDto);
-      expect(result.firstName).toBe('Jane');
+      expect(usersService.update).toHaveBeenCalledWith(mockUser.id, updateDto);
+      expect(result).toEqual({ message: 'User updated successfully' });
     });
   });
 
   describe('remove', () => {
-    it('should delete and return the user', async () => {
-      usersService.remove.mockResolvedValue(mockUser as any);
+    it('should delete the user and return success message', async () => {
+      usersService.remove.mockResolvedValue({
+        message: 'User removed successfully',
+      });
 
-      const result = await controller.remove('user-id-1');
+      const result = await controller.remove(mockUser.id);
 
-      expect(usersService.remove).toHaveBeenCalledWith('user-id-1');
-      expect(result).toEqual(mockUser);
+      expect(usersService.remove).toHaveBeenCalledWith(mockUser.id);
+      expect(result).toEqual({ message: 'User removed successfully' });
     });
   });
 });
