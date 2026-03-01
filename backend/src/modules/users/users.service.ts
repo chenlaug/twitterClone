@@ -8,6 +8,7 @@ import { User } from '@prisma/client';
 import {
   FindByEmailUserReturnDto,
   FindOneUserReturnDto,
+  UsersReturnDto,
 } from './dto/returnService.dto';
 
 const SALT_ROUNDS = 10;
@@ -34,7 +35,7 @@ export class UsersService {
   }
 
   // Retrieve all users
-  async findAll(): Promise<User[]> {
+  async findAll(): Promise<UsersReturnDto[]> {
     return await this.db.user.findMany({
       select: { id: true, email: true, firstName: true, lastName: true },
     });
