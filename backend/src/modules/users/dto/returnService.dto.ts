@@ -13,3 +13,9 @@ export class FindByEmailUserReturnDto {
   password!: string;
   hashedRefreshToken!: string | null;
 }
+
+export class UsersReturnDto {
+  id!: string;
+  email!: string;
+  firstName!: string;
+}

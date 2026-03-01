@@ -35,7 +35,9 @@ export class UsersService {
 
   // Retrieve all users
   async findAll(): Promise<User[]> {
-    return await this.db.user.findMany();
+    return await this.db.user.findMany({
+      select: { id: true, email: true, firstName: true, lastName: true },
+    });
   }
 
   // Retrieve a single user by ID

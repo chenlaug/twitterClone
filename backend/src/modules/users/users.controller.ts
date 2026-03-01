@@ -8,9 +8,13 @@ import {
   Delete,
   HttpCode,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { UsersService } from '@modules/users/users.service';
+import { CreateUserDto } from '@modules/users/dto/create-user.dto';
+import { UpdateUserDto } from '@modules/users/dto/update-user.dto';
+import {
+  FindOneUserReturnDto,
+  UsersReturnDto,
+} from '@modules/users/dto/returnService.dto';
 
 @Controller('users')
 export class UsersController {
@@ -23,12 +27,12 @@ export class UsersController {
   }
 
   @Get()
-  findAll() {
+  findAll(): Promise<UsersReturnDto[]> {
     return this.usersService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id') id: string): Promise<FindOneUserReturnDto | null> {
     return this.usersService.findOne(id);
   }
 
@@ -41,7 +45,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string): Promise<{ message: string }> {
     return this.usersService.remove(id);
   }
 }
