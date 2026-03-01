@@ -30,6 +30,7 @@ describe('UsersService', () => {
         findMany: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
+        updateMany: jest.fn(),
         delete: jest.fn(),
       },
     };
@@ -109,15 +110,35 @@ describe('UsersService', () => {
   });
 
   describe('findOne', () => {
-    it('should return a user by id', async () => {
-      db.user.findUnique.mockResolvedValue(mockUser);
+    it('should return a user by id with selected fields', async () => {
+      const selectedUser = {
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        lastName: mockUser.lastName,
+        hashedRefreshToken: mockUser.hashedRefreshToken,
+      };
+      db.user.findUnique.mockResolvedValue(selectedUser);
 
-      const result = await service.findOne('user-id-1');
+      const result = await service.findOne(mockUser.id);
 
       expect(db.user.findUnique).toHaveBeenCalledWith({
-        where: { id: 'user-id-1' },
+        where: { id: result?.id },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          hashedRefreshToken: true,
+        },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        lastName: mockUser.lastName,
+        hashedRefreshToken: mockUser.hashedRefreshToken,
+      });
     });
 
     it('should return null when user is not found', async () => {
@@ -134,10 +155,10 @@ describe('UsersService', () => {
       const updateDto = { firstName: 'Jane' };
       db.user.update.mockResolvedValue({ ...mockUser, ...updateDto });
 
-      const result = await service.update('user-id-1', updateDto);
+      const result = await service.update(mockUser.id, updateDto);
 
       expect(db.user.update).toHaveBeenCalledWith({
-        where: { id: 'user-id-1' },
+        where: { id: mockUser.id },
         data: updateDto,
       });
       expect(result.firstName).toBe('Jane');
@@ -145,28 +166,48 @@ describe('UsersService', () => {
   });
 
   describe('remove', () => {
-    it('should delete and return the user', async () => {
+    it('should delete the user and return success message', async () => {
       db.user.delete.mockResolvedValue(mockUser);
 
-      const result = await service.remove('user-id-1');
+      const result = await service.remove(mockUser.id);
 
       expect(db.user.delete).toHaveBeenCalledWith({
-        where: { id: 'user-id-1' },
+        where: { id: mockUser.id },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({ message: 'User removed successfully' });
     });
   });
 
   describe('findByEmail', () => {
     it('should return a user by email', async () => {
-      db.user.findUnique.mockResolvedValue(mockUser);
+      const selectedUser = {
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        password: mockUser.password,
+        hashedRefreshToken: mockUser.hashedRefreshToken,
+      };
+      db.user.findUnique.mockResolvedValue(selectedUser);
 
-      const result = await service.findByEmail('test@example.com');
+      const result = await service.findByEmail(mockUser.email);
 
       expect(db.user.findUnique).toHaveBeenCalledWith({
-        where: { email: 'test@example.com' },
+        where: { email: result?.email },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          password: true,
+          hashedRefreshToken: true,
+        },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        password: mockUser.password,
+        hashedRefreshToken: mockUser.hashedRefreshToken,
+      });
     });
 
     it('should return null when email is not found', async () => {
@@ -183,26 +224,36 @@ describe('UsersService', () => {
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-token');
       db.user.update.mockResolvedValue(mockUser);
 
-      await service.addRefreshToken('raw-token', 'user-id-1');
+      const result = await service.addRefreshToken('raw-token', mockUser.id);
 
       expect(bcrypt.hash).toHaveBeenCalledWith('raw-token', 10);
       expect(db.user.update).toHaveBeenCalledWith({
-        where: { id: 'user-id-1' },
+        where: { id: mockUser.id },
         data: { hashedRefreshToken: 'hashed-token' },
       });
+      expect(result).toEqual({ message: 'Refresh token added successfully' });
     });
   });
 
   describe('removeRefreshToken', () => {
-    it('should set hashedRefreshToken to null', async () => {
-      db.user.update.mockResolvedValue(mockUser);
+    it('should set hashedRefreshToken to null and return success message', async () => {
+      db.user.updateMany.mockResolvedValue({ count: 1 });
 
-      await service.removeRefreshToken('user-id-1');
+      const result = await service.removeRefreshToken(mockUser.id);
 
-      expect(db.user.update).toHaveBeenCalledWith({
-        where: { id: 'user-id-1' },
+      expect(db.user.updateMany).toHaveBeenCalledWith({
+        where: { id: mockUser.id, hashedRefreshToken: { not: null } },
         data: { hashedRefreshToken: null },
       });
+      expect(result).toEqual({ message: 'Refresh token removed successfully' });
+    });
+
+    it('should throw ConflictException when user not found or has no refresh token', async () => {
+      db.user.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.removeRefreshToken(mockUser.id)).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 });

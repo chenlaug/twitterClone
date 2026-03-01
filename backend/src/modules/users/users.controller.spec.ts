@@ -83,7 +83,10 @@ describe('UsersController', () => {
   describe('update', () => {
     it('should update and return the user', async () => {
       const updateDto = { firstName: 'Jane' };
-      usersService.update.mockResolvedValue({ ...mockUser, firstName: 'Jane' } as any);
+      usersService.update.mockResolvedValue({
+        ...mockUser,
+        firstName: 'Jane',
+      } as any);
 
       const result = await controller.update('user-id-1', updateDto);
 
@@ -93,13 +96,15 @@ describe('UsersController', () => {
   });
 
   describe('remove', () => {
-    it('should delete and return the user', async () => {
-      usersService.remove.mockResolvedValue(mockUser as any);
+    it('should delete the user and return success message', async () => {
+      usersService.remove.mockResolvedValue({
+        message: 'User removed successfully',
+      } as any);
 
       const result = await controller.remove('user-id-1');
 
       expect(usersService.remove).toHaveBeenCalledWith('user-id-1');
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({ message: 'User removed successfully' });
     });
   });
 });
