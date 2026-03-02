@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col-reverse bg-white md:flex-row dark:bg-black">
+    <div className="flex flex-col-reverse bg-white md:flex-row dark:bg-black">
       {/* Colonne gauche — boutons */}
       <div className="flex w-full flex-col items-center justify-center gap-4 px-8 py-12 md:w-1/2 md:items-start md:px-16">
         <h1 className="mb-6 text-center text-3xl font-bold text-black md:text-left md:text-4xl dark:text-white">
