@@ -91,7 +91,7 @@ export default function FormLogin() {
                   <FieldLabel>Password</FieldLabel>
                   <Link
                     href="#"
-                    className="text-xs font-medium text-(--twitter-blue) hover:underline"
+                    className="text-xs font-medium text-twitter-blue hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -141,7 +141,7 @@ export default function FormLogin() {
         Don&apos;t have an account?{' '}
         <Link
           href="/signin"
-          className="font-semibold text-(--twitter-blue) hover:underline"
+          className="font-semibold text-twitter-blue hover:underline"
         >
           Sign up
         </Link>
