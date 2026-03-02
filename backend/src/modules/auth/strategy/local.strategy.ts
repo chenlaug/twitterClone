@@ -24,7 +24,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
   ): Promise<ReturnValidateUserDto | null> {
     const user = await this.authService.validateUser({ email, password });
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('Password or email is incorrect');
     }
     return { id: user.id, firstName: user.firstName, email: user.email };
   }

@@ -25,11 +25,12 @@ export class AuthService {
     data: InputValidateUserDto,
   ): Promise<ReturnValidateUserDto | null> {
     const user = await this.usersService.findByEmail(data.email);
-    if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!user)
+      throw new UnauthorizedException('Password or email is incorrect');
 
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
     if (!isPasswordValid)
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Password or email is incorrect');
 
     return { id: user.id, firstName: user.firstName, email: user.email };
   }
