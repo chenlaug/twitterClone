@@ -105,10 +105,10 @@ export default function FormLogin() {
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
+          <Button type="button" variant="outline" disabled={form.formState.isSubmitting}  onClick={() => form.reset()}>
             Reset
           </Button>
-          <Button type="submit" form="form-login">
+          <Button type="submit" form="form-login" disabled={form.formState.isSubmitting}>
             Submit
           </Button>
         </Field>
