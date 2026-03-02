@@ -54,7 +54,7 @@ export default function FormLogin() {
       <div className="space-y-1">
         <h1 className="text-3xl font-bold tracking-tight">Sign in to X</h1>
         <p className="text-muted-foreground text-sm">
-          Welcome back! Enter your credentials below.
+          Welcome back ! Enter your credentials below.
         </p>
       </div>
 
