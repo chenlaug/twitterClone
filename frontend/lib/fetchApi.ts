@@ -6,6 +6,11 @@ export async function fetchApi(endpoint: string, options?: RequestInit) {
     credentials: 'include',
     ...options,
   })
-  if (!res.ok) throw new Error(`API error: ${res.status}`)
-  return res.json()
+  const data = await res.json()
+
+  if (!res.ok) {
+    throw new Error(data.message || 'API error')
+  }
+
+  return data
 }

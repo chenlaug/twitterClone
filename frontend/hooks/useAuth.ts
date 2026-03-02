@@ -1,5 +1,7 @@
+import { setCookie } from '@/lib/cookies'
 import { fetchApi } from '@/lib/fetchApi'
 import { useAuthStore } from '@/store/authStore'
+import type { DataLogin, registerData } from '@/types/auth.Type'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export function UseLogin() {
@@ -14,10 +16,26 @@ export function UseLogin() {
       })
       return response
     },
-    onSuccess: (data) => {
-      console.log(data);
-      
+    onSuccess: (data: DataLogin) => {
+      setCookie('accessToken', data.accessToken, 60 * 15) // 15 minutes
+      setCookie('refreshToken', data.refreshToken, 60 * 60 * 24 * 7) // 7 days
       setUser(data.user)
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] })
+    },
+  })
+}
+
+export function UseRegister() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (data: registerData) => {
+      const response = await fetchApi('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+      return response
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     },
   })
