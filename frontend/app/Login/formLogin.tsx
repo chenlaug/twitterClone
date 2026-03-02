@@ -45,7 +45,7 @@ export default function FormLogin() {
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     login.mutate(data,
-       {onSuccess: () => router.push('/home')}
+       {onSuccess: () => router.push('/home'),onError: (error) => alert(error) }
     )
   }
 
