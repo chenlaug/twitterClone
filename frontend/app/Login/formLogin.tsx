@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
 import { UseLogin } from '@/hooks/useAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
@@ -120,7 +121,7 @@ export default function FormLogin() {
             disabled={login.isPending || !form.formState.isValid}
             className="w-full h-11 rounded-full font-bold text-base"
           >
-            {login.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {login.isPending && <Spinner data-icon="inline-start" />}
             {login.isPending ? 'Signing in…' : 'Sign in'}
           </Button>
         </div>

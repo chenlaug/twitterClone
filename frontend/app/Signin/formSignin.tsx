@@ -16,29 +16,40 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
+import { UseRegister } from '@/hooks/useAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 import { z } from 'zod'
 
-const formSchema = z.object({
-  email: z.string().email('Email is invalid'),
-  lastName: z
-    .string()
-    .min(2, 'Last name must be at least 2 characters long')
-    .max(50, 'Last name must be at most 50 characters long'),
-  firstName: z
-    .string()
-    .min(2, 'First name must be at least 2 characters long')
-    .max(50, 'First name must be at most 50 characters long'),
-  password: z
-    .string()
-    .min(6, 'Password must be at least 6 characters long')
-    .max(100, 'Password must be at most 100 characters long'),
-  avatarUrl: z
-    .string()
-    .transform((val) => (val === '' ? undefined : val))
-    .pipe(z.string().url('Avatar URL must be a valid URL').optional()),
-})
+const formSchema = z
+  .object({
+    email: z.string().email('Email is invalid'),
+    lastName: z
+      .string()
+      .min(2, 'Last name must be at least 2 characters long')
+      .max(50, 'Last name must be at most 50 characters long'),
+    firstName: z
+      .string()
+      .min(2, 'First name must be at least 2 characters long')
+      .max(50, 'First name must be at most 50 characters long'),
+    password: z
+      .string()
+      .min(6, 'Password must be at least 6 characters long')
+      .max(100, 'Password must be at most 100 characters long'),
+    confirmPassword: z.string().min(6, 'Confirm password must be at least 6 characters long'),
+    avatarUrl: z
+      .string()
+      .transform((val) => (val === '' ? undefined : val))
+      .pipe(z.string().url('Avatar URL must be a valid URL').optional()),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
 export default function FormSignin() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,13 +59,26 @@ export default function FormSignin() {
       lastName: '',
       firstName: '',
       password: '',
+      confirmPassword: '',
       avatarUrl: '',
     },
   })
 
+  const register = UseRegister()
+  const router = useRouter()
+
+
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data)
+    toast.promise(register.mutateAsync(data),{
+      loading: 'Signing up…',
+      success: () => {
+        router.push('/login');
+        return 'Signed up successfully!';
+      },
+      error: (error) => `Failed to sign up: ${error.message}`,
+    })
   }
+
   return (
     <Card>
       <CardHeader>
@@ -147,6 +171,26 @@ export default function FormSignin() {
               )}
             />
             <Controller
+              name="confirmPassword"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel>Confirm Password</FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    type="password"
+                    placeholder="confirm your password"
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="on"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
               name="avatarUrl"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -171,11 +215,12 @@ export default function FormSignin() {
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
+          <Button type="button" variant="outline" onClick={() => form.reset()} disabled={register.isPending || !form.formState.isDirty}>
             Reset
           </Button>
-          <Button type="submit" form="form-signin">
-            Submit
+          <Button type="submit" form="form-signin" disabled={register.isPending || !form.formState.isDirty}>
+            {register.isPending && <Spinner data-icon="inline-start" />}
+            {register.isPending ? 'Signing up…' : 'Sign up'}
           </Button>
         </Field>
       </CardFooter>

@@ -17,3 +17,12 @@ export type AuthStore = {
   user: User | null
   setUser: (user: User | null) => void
 }
+
+export type registerData = {
+  email: string
+  lastName: string
+  firstName: string
+  password: string
+  confirmPassword: string
+  avatarUrl?: string
+}
