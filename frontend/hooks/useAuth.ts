@@ -1,4 +1,4 @@
-import { setCookie } from '@/lib/cookies'
+import { deleteCookie, getCookie, setCookie } from '@/lib/cookies'
 import { fetchApi } from '@/lib/fetchApi'
 import { useAuthStore } from '@/store/authStore'
 import type { DataLogin, registerData } from '@/types/auth.Type'
@@ -36,6 +36,27 @@ export function UseRegister() {
       return response
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] })
+    },
+  })
+}
+
+export function UseLogout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const response = await fetchApi('/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getCookie('accessToken')}`,
+        },
+      })
+      return response
+    },
+    onSuccess: () => {
+      deleteCookie('accessToken')
+      deleteCookie('refreshToken')
       queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     },
   })
